@@ -39,6 +39,7 @@ class GroupLegStipulations : public MessageBase
    static offset_t skip( const char * fix, unsigned len );
    const char * getFieldValue( unsigned tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<GroupLegStipulations,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<GroupLegStipulations,0,FIELDS...>(*this,tpl); return tpl; }
@@ -87,6 +88,7 @@ class GroupNestedPartySubIDs : public MessageBase
    static offset_t skip( const char * fix, unsigned len );
    const char * getFieldValue( unsigned tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<GroupNestedPartySubIDs,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<GroupNestedPartySubIDs,0,FIELDS...>(*this,tpl); return tpl; }
@@ -135,6 +137,7 @@ class GroupNestedPartyIDs : public MessageBase
    static offset_t skip( const char * fix, unsigned len );
    const char * getFieldValue( unsigned tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<GroupNestedPartyIDs,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<GroupNestedPartyIDs,0,FIELDS...>(*this,tpl); return tpl; }
@@ -208,6 +211,7 @@ class GroupLegs : public MessageBase
    static offset_t skip( const char * fix, unsigned len );
    const char * getFieldValue( unsigned tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<GroupLegs,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<GroupLegs,0,FIELDS...>(*this,tpl); return tpl; }
@@ -321,52 +325,56 @@ class GroupLegs : public MessageBase
 
 };
 
+// ---------------------------------- isDirectParentOf<field> ---------------------------------
+
+#define FIXPP_MSG_CLASS GroupLegStipulations
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegStipulationValue>() { return true; }
+#undef FIXPP_MSG_CLASS
+
+#define FIXPP_MSG_CLASS GroupNestedPartySubIDs
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNestedPartySubIDType>() { return true; }
+#undef FIXPP_MSG_CLASS
+
+#define FIXPP_MSG_CLASS GroupNestedPartyIDs
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNestedPartyIDSource>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNestedPartyRole>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNoNestedPartySubIDs>() { return true; }
+#undef FIXPP_MSG_CLASS
+
+#define FIXPP_MSG_CLASS GroupLegs
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegSide>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegQty>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNoLegStipulations>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegPositionEffect>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNoNestedPartyIDs>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegRefID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegPrice>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegLastPx>() { return true; }
+#undef FIXPP_MSG_CLASS
+
 // ---------------------------------- default hasField<field> ---------------------------------
 
 #define FIXPP_MSG_CLASS GroupLegStipulations 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false; } 
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegStipulationType>() { return true; }
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>(); } 
 #undef FIXPP_MSG_CLASS
 
 #define FIXPP_MSG_CLASS GroupNestedPartySubIDs 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false; } 
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNestedPartySubID>() { return true; }
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>(); } 
 #undef FIXPP_MSG_CLASS
 
 #define FIXPP_MSG_CLASS GroupNestedPartyIDs 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNestedPartyID>() { return true; }
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>()
 or GroupNestedPartySubIDs::hasField<FIELD>(); } 
 #undef FIXPP_MSG_CLASS
 
 #define FIXPP_MSG_CLASS GroupLegs 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLegSymbol>() { return true; }
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>()
 or GroupLegStipulations::hasField<FIELD>()
 or GroupNestedPartyIDs::hasField<FIELD>(); } 
-#undef FIXPP_MSG_CLASS
-
-// ---------------------------------- hasField<field> ---------------------------------
-
-#define FIXPP_MSG_CLASS GroupLegStipulations
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegStipulationValue>() { return true; }
-#undef FIXPP_MSG_CLASS
-
-#define FIXPP_MSG_CLASS GroupNestedPartySubIDs
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNestedPartySubIDType>() { return true; }
-#undef FIXPP_MSG_CLASS
-
-#define FIXPP_MSG_CLASS GroupNestedPartyIDs
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNestedPartyIDSource>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNestedPartyRole>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNoNestedPartySubIDs>() { return true; }
-#undef FIXPP_MSG_CLASS
-
-#define FIXPP_MSG_CLASS GroupLegs
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegSide>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegQty>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNoLegStipulations>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegPositionEffect>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNoNestedPartyIDs>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegRefID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegPrice>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLegLastPx>() { return true; }
 #undef FIXPP_MSG_CLASS
 // end of Groups.hxx
 

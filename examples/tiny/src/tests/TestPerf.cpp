@@ -1,5 +1,5 @@
 #include <utests/TrivialHelper.h>
-#include <tiny/Messages.h>
+#include <tiny/MessageSelect.h>
 #include "FixSamples.h"
 #include <pe/Measurement.h>
 #include <cstring>
@@ -114,6 +114,19 @@ int main( int args, const char ** argv )
         er.reset();
         m.startCapture();
         scanBody( er, buffer, len, compIDsSize, false );
+        m.stopCapture();
+    }
+    m.prepareResults();
+    m.printCaptures();
+    m.showAverageValues( std::cout );
+    m.rewind();
+
+    HIGHLIGHT( ExecutionReport: Pure headerless search )
+    for( int j = 0; j < 10; ++j )
+    {
+        er.reset();
+        m.startCapture();
+        searchInBody<MessageExecutionReport,field::Symbol,field::Price,field::OrderQty>( er, buffer, len, compIDsSize );
         m.stopCapture();
     }
     m.prepareResults();

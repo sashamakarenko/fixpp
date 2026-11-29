@@ -20,7 +20,33 @@ struct AllFields: FieldBase
 template< typename FIELD >
 struct StopOn: FieldBase
 {
-static_assert( std::is_base_of_v<FieldBase,FIELD> or std::is_same_v<FIELD,AllFields>, "not a Field type" ); 
+    static_assert( std::is_base_of_v<FieldBase,FIELD> or std::is_same_v<FIELD,AllFields>, "not a Field type" ); 
+    using StopOnType    = bool;
+    using BaseFieldType = FIELD;
+};
+
+template< typename MSG, typename FIELD >
+struct isStopOn
+{
+    template< typename STOP > static constexpr char test( typename STOP::StopOnType )
+    {
+        static_assert( MSG::template isDirectParentOf<typename FIELD::BaseFieldType>(), "StopOn unknown field" );
+        return true;
+    }
+    template< typename >      static constexpr int test( ... );
+    static constexpr bool value = sizeof( test<FIELD>(true) ) == 1;
+};
+
+template< typename MSG, typename FIELD >
+struct acceptInSelect
+{
+    static constexpr bool value = MSG::template hasField<FIELD>() or isStopOn<MSG,FIELD>::value;
+};
+
+template< typename MSG >
+struct acceptInSelect< MSG, AllFields >
+{
+    static constexpr bool value = true;
 };
 
 // start of GroupSelect.hxx
@@ -236,6 +262,7 @@ template< typename... FIELDS > offset_t GroupLegs::select( Array & arr, const ch
 template< typename... FIELDS > 
 offset_t MessageHeader::select( const char * fix, unsigned len ){
 static_assert( ( std::is_base_of_v<FieldBase,FIELDS> and ... ), "not a Field type in <FIELDS>" ); 
+static_assert( ( acceptInSelect<MessageHeader,FIELDS>::value and ... ), "not a message field in <FIELDS>" ); 
 _fixPtr = fix;
 offset_t prev = 0, pos = 0;
 while( pos < (int)len ) {
@@ -246,37 +273,37 @@ while( pos < (int)len ) {
 
    case FieldBeginString::RAW_TAG:
      if constexpr ( wanted<FieldBeginString,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldBeginString.offset = pos;
-     if constexpr ( wanted<StopOn<FieldBeginString>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldBeginString>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldBodyLength::RAW_TAG:
      if constexpr ( wanted<FieldBodyLength,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldBodyLength.offset = pos;
-     if constexpr ( wanted<StopOn<FieldBodyLength>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldBodyLength>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldMsgType::RAW_TAG:
      if constexpr ( wanted<FieldMsgType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldMsgType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldMsgType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldMsgType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSenderCompID::RAW_TAG:
      if constexpr ( wanted<FieldSenderCompID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSenderCompID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSenderCompID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSenderCompID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldTargetCompID::RAW_TAG:
      if constexpr ( wanted<FieldTargetCompID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldTargetCompID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldTargetCompID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldTargetCompID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldMsgSeqNum::RAW_TAG:
      if constexpr ( wanted<FieldMsgSeqNum,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldMsgSeqNum.offset = pos;
-     if constexpr ( wanted<StopOn<FieldMsgSeqNum>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldMsgSeqNum>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSendingTime::RAW_TAG:
      if constexpr ( wanted<FieldSendingTime,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSendingTime.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSendingTime>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSendingTime>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldCheckSum::RAW_TAG:
@@ -298,6 +325,7 @@ while( pos < (int)len ) {
 template< typename... FIELDS > 
 offset_t MessageNewOrderSingle::select( const char * fix, unsigned len ){
 static_assert( ( std::is_base_of_v<FieldBase,FIELDS> and ... ), "not a Field type in <FIELDS>" ); 
+static_assert( ( acceptInSelect<MessageNewOrderSingle,FIELDS>::value and ... ), "not a message field in <FIELDS>" ); 
 _fixPtr = fix;
 offset_t prev = 0, pos = 0;
 while( pos < (int)len ) {
@@ -308,57 +336,57 @@ while( pos < (int)len ) {
 
    case FieldClOrdID::RAW_TAG:
      if constexpr ( wanted<FieldClOrdID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldClOrdID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldClOrdID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldClOrdID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldAccount::RAW_TAG:
      if constexpr ( wanted<FieldAccount,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldAccount.offset = pos;
-     if constexpr ( wanted<StopOn<FieldAccount>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldAccount>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSymbol::RAW_TAG:
      if constexpr ( wanted<FieldSymbol,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSymbol.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSymbol>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSymbol>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSecurityID::RAW_TAG:
      if constexpr ( wanted<FieldSecurityID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSecurityID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSecurityID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSecurityID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSide::RAW_TAG:
      if constexpr ( wanted<FieldSide,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSide.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSide>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSide>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldQtyType::RAW_TAG:
      if constexpr ( wanted<FieldQtyType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldQtyType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldQtyType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldQtyType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrderQty::RAW_TAG:
      if constexpr ( wanted<FieldOrderQty,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrderQty.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrderQty>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrderQty>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrdType::RAW_TAG:
      if constexpr ( wanted<FieldOrdType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrdType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrdType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrdType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldPrice::RAW_TAG:
      if constexpr ( wanted<FieldPrice,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldPrice.offset = pos;
-     if constexpr ( wanted<StopOn<FieldPrice>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldPrice>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldStopPx::RAW_TAG:
      if constexpr ( wanted<FieldStopPx,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldStopPx.offset = pos;
-     if constexpr ( wanted<StopOn<FieldStopPx>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldStopPx>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldTransactTime::RAW_TAG:
      if constexpr ( wanted<FieldTransactTime,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldTransactTime.offset = pos;
-     if constexpr ( wanted<StopOn<FieldTransactTime>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldTransactTime>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldCheckSum::RAW_TAG:
@@ -380,6 +408,7 @@ while( pos < (int)len ) {
 template< typename... FIELDS > 
 offset_t MessageExecutionReport::select( const char * fix, unsigned len ){
 static_assert( ( std::is_base_of_v<FieldBase,FIELDS> and ... ), "not a Field type in <FIELDS>" ); 
+static_assert( ( acceptInSelect<MessageExecutionReport,FIELDS>::value and ... ), "not a message field in <FIELDS>" ); 
 _fixPtr = fix;
 offset_t prev = 0, pos = 0;
 while( pos < (int)len ) {
@@ -390,147 +419,147 @@ while( pos < (int)len ) {
 
    case FieldOrderID::RAW_TAG:
      if constexpr ( wanted<FieldOrderID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrderID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrderID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrderID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldClOrdID::RAW_TAG:
      if constexpr ( wanted<FieldClOrdID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldClOrdID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldClOrdID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldClOrdID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrigClOrdID::RAW_TAG:
      if constexpr ( wanted<FieldOrigClOrdID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrigClOrdID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrigClOrdID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrigClOrdID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldExecID::RAW_TAG:
      if constexpr ( wanted<FieldExecID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldExecID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldExecID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldExecID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldExecType::RAW_TAG:
      if constexpr ( wanted<FieldExecType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldExecType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldExecType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldExecType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrdStatus::RAW_TAG:
      if constexpr ( wanted<FieldOrdStatus,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrdStatus.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrdStatus>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrdStatus>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrdRejReason::RAW_TAG:
      if constexpr ( wanted<FieldOrdRejReason,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrdRejReason.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrdRejReason>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrdRejReason>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldAccount::RAW_TAG:
      if constexpr ( wanted<FieldAccount,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldAccount.offset = pos;
-     if constexpr ( wanted<StopOn<FieldAccount>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldAccount>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSymbol::RAW_TAG:
      if constexpr ( wanted<FieldSymbol,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSymbol.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSymbol>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSymbol>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSecurityID::RAW_TAG:
      if constexpr ( wanted<FieldSecurityID,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSecurityID.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSecurityID>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSecurityID>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSecurityType::RAW_TAG:
      if constexpr ( wanted<FieldSecurityType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSecurityType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSecurityType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSecurityType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldText::RAW_TAG:
      if constexpr ( wanted<FieldText,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldText.offset = pos;
-     if constexpr ( wanted<StopOn<FieldText>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldText>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldProduct::RAW_TAG:
      if constexpr ( wanted<FieldProduct,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldProduct.offset = pos;
-     if constexpr ( wanted<StopOn<FieldProduct>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldProduct>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldSide::RAW_TAG:
      if constexpr ( wanted<FieldSide,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldSide.offset = pos;
-     if constexpr ( wanted<StopOn<FieldSide>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldSide>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldQtyType::RAW_TAG:
      if constexpr ( wanted<FieldQtyType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldQtyType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldQtyType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldQtyType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrderQty::RAW_TAG:
      if constexpr ( wanted<FieldOrderQty,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrderQty.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrderQty>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrderQty>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldOrdType::RAW_TAG:
      if constexpr ( wanted<FieldOrdType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldOrdType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldOrdType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldOrdType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldPriceType::RAW_TAG:
      if constexpr ( wanted<FieldPriceType,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldPriceType.offset = pos;
-     if constexpr ( wanted<StopOn<FieldPriceType>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldPriceType>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldPrice::RAW_TAG:
      if constexpr ( wanted<FieldPrice,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldPrice.offset = pos;
-     if constexpr ( wanted<StopOn<FieldPrice>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldPrice>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldStopPx::RAW_TAG:
      if constexpr ( wanted<FieldStopPx,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldStopPx.offset = pos;
-     if constexpr ( wanted<StopOn<FieldStopPx>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldStopPx>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldCurrency::RAW_TAG:
      if constexpr ( wanted<FieldCurrency,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldCurrency.offset = pos;
-     if constexpr ( wanted<StopOn<FieldCurrency>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldCurrency>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldTimeInForce::RAW_TAG:
      if constexpr ( wanted<FieldTimeInForce,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldTimeInForce.offset = pos;
-     if constexpr ( wanted<StopOn<FieldTimeInForce>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldTimeInForce>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldExecInst::RAW_TAG:
      if constexpr ( wanted<FieldExecInst,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldExecInst.offset = pos;
-     if constexpr ( wanted<StopOn<FieldExecInst>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldExecInst>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldLastQty::RAW_TAG:
      if constexpr ( wanted<FieldLastQty,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldLastQty.offset = pos;
-     if constexpr ( wanted<StopOn<FieldLastQty>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldLastQty>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldLastPx::RAW_TAG:
      if constexpr ( wanted<FieldLastPx,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldLastPx.offset = pos;
-     if constexpr ( wanted<StopOn<FieldLastPx>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldLastPx>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldLeavesQty::RAW_TAG:
      if constexpr ( wanted<FieldLeavesQty,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldLeavesQty.offset = pos;
-     if constexpr ( wanted<StopOn<FieldLeavesQty>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldLeavesQty>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldAvgPx::RAW_TAG:
      if constexpr ( wanted<FieldAvgPx,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldAvgPx.offset = pos;
-     if constexpr ( wanted<StopOn<FieldAvgPx>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldAvgPx>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldCumQty::RAW_TAG:
      if constexpr ( wanted<FieldCumQty,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldCumQty.offset = pos;
-     if constexpr ( wanted<StopOn<FieldCumQty>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldCumQty>,FIELDS...>() ) return _fixLength = pos;
      break;
 
    case FieldNoLegs::RAW_TAG:
      if constexpr ( wanted<FieldNoLegs,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldNoLegs.offset = pos;
-     if constexpr ( wanted<StopOn<FieldNoLegs>,FIELDS...>() ) return pos;
+     if constexpr ( wanted<StopOn<FieldNoLegs>,FIELDS...>() ) return _fixLength = pos;
      posIsOnNextField = true;
      gotoNextField( fix, pos );
      pos += GroupLegs::select<FIELDS...>( groupsLegs, fix+pos, len - pos );
@@ -538,6 +567,289 @@ while( pos < (int)len ) {
 
    case FieldCheckSum::RAW_TAG:
      if constexpr ( wanted<FieldCheckSum,FIELDS...>() or wanted<AllFields,FIELDS...>() ) fieldCheckSum.offset = pos;
+     gotoNextField( fix, pos );
+     _fixLength = pos;
+     return pos;
+
+   default:
+     _fixLength = prev;
+     return prev;
+   }
+   if( ! posIsOnNextField ) gotoNextField( fix, pos );
+ }
+ _fixLength = pos;
+ return pos;
+}
+
+// -------------------------------------- search ----------------------------------------
+
+template< typename... FIELDS > 
+offset_t MessageHeader::search( const char * fix, unsigned len ){
+static_assert( ( sizeof...(FIELDS) > 0 ), "empty <FIELDS>" ); 
+static_assert( ( std::is_base_of_v<FieldBase,FIELDS> and ... ), "not a Field type in <FIELDS>" ); 
+static_assert( ( isDirectParentOf<FIELDS>() and ... ), "not a direct message field in <FIELDS>" ); 
+_fixPtr = fix;
+size_t foundCount = 0;
+offset_t prev = 0, pos = 0;
+while( pos < (int)len ) {
+   bool posIsOnNextField = false;
+   prev = pos;
+   raw_tag_t tag = loadRawTag( fix+pos, pos );
+   switch( tag ){
+
+   case FieldBeginString::RAW_TAG:
+     if constexpr ( wanted<FieldBeginString,FIELDS...>() ) { fieldBeginString.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldBodyLength::RAW_TAG:
+     if constexpr ( wanted<FieldBodyLength,FIELDS...>() ) { fieldBodyLength.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldMsgType::RAW_TAG:
+     if constexpr ( wanted<FieldMsgType,FIELDS...>() ) { fieldMsgType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSenderCompID::RAW_TAG:
+     if constexpr ( wanted<FieldSenderCompID,FIELDS...>() ) { fieldSenderCompID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldTargetCompID::RAW_TAG:
+     if constexpr ( wanted<FieldTargetCompID,FIELDS...>() ) { fieldTargetCompID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldMsgSeqNum::RAW_TAG:
+     if constexpr ( wanted<FieldMsgSeqNum,FIELDS...>() ) { fieldMsgSeqNum.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSendingTime::RAW_TAG:
+     if constexpr ( wanted<FieldSendingTime,FIELDS...>() ) { fieldSendingTime.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldCheckSum::RAW_TAG:
+     if constexpr ( wanted<FieldCheckSum,FIELDS...>() ) { fieldCheckSum.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     gotoNextField( fix, pos );
+     _fixLength = pos;
+     return pos;
+
+   default:
+     _fixLength = prev;
+     return prev;
+   }
+   if( ! posIsOnNextField ) gotoNextField( fix, pos );
+ }
+ _fixLength = pos;
+ return pos;
+}
+
+template< typename... FIELDS > 
+offset_t MessageNewOrderSingle::search( const char * fix, unsigned len ){
+static_assert( ( sizeof...(FIELDS) > 0 ), "empty <FIELDS>" ); 
+static_assert( ( std::is_base_of_v<FieldBase,FIELDS> and ... ), "not a Field type in <FIELDS>" ); 
+static_assert( ( isDirectParentOf<FIELDS>() and ... ), "not a direct message field in <FIELDS>" ); 
+_fixPtr = fix;
+size_t foundCount = 0;
+offset_t prev = 0, pos = 0;
+while( pos < (int)len ) {
+   bool posIsOnNextField = false;
+   prev = pos;
+   raw_tag_t tag = loadRawTag( fix+pos, pos );
+   switch( tag ){
+
+   case FieldClOrdID::RAW_TAG:
+     if constexpr ( wanted<FieldClOrdID,FIELDS...>() ) { fieldClOrdID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldAccount::RAW_TAG:
+     if constexpr ( wanted<FieldAccount,FIELDS...>() ) { fieldAccount.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSymbol::RAW_TAG:
+     if constexpr ( wanted<FieldSymbol,FIELDS...>() ) { fieldSymbol.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSecurityID::RAW_TAG:
+     if constexpr ( wanted<FieldSecurityID,FIELDS...>() ) { fieldSecurityID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSide::RAW_TAG:
+     if constexpr ( wanted<FieldSide,FIELDS...>() ) { fieldSide.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldQtyType::RAW_TAG:
+     if constexpr ( wanted<FieldQtyType,FIELDS...>() ) { fieldQtyType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrderQty::RAW_TAG:
+     if constexpr ( wanted<FieldOrderQty,FIELDS...>() ) { fieldOrderQty.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrdType::RAW_TAG:
+     if constexpr ( wanted<FieldOrdType,FIELDS...>() ) { fieldOrdType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldPrice::RAW_TAG:
+     if constexpr ( wanted<FieldPrice,FIELDS...>() ) { fieldPrice.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldStopPx::RAW_TAG:
+     if constexpr ( wanted<FieldStopPx,FIELDS...>() ) { fieldStopPx.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldTransactTime::RAW_TAG:
+     if constexpr ( wanted<FieldTransactTime,FIELDS...>() ) { fieldTransactTime.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldCheckSum::RAW_TAG:
+     if constexpr ( wanted<FieldCheckSum,FIELDS...>() ) { fieldCheckSum.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     gotoNextField( fix, pos );
+     _fixLength = pos;
+     return pos;
+
+   default:
+     _fixLength = prev;
+     return prev;
+   }
+   if( ! posIsOnNextField ) gotoNextField( fix, pos );
+ }
+ _fixLength = pos;
+ return pos;
+}
+
+template< typename... FIELDS > 
+offset_t MessageExecutionReport::search( const char * fix, unsigned len ){
+static_assert( ( sizeof...(FIELDS) > 0 ), "empty <FIELDS>" ); 
+static_assert( ( std::is_base_of_v<FieldBase,FIELDS> and ... ), "not a Field type in <FIELDS>" ); 
+static_assert( ( isDirectParentOf<FIELDS>() and ... ), "not a direct message field in <FIELDS>" ); 
+_fixPtr = fix;
+size_t foundCount = 0;
+offset_t prev = 0, pos = 0;
+while( pos < (int)len ) {
+   bool posIsOnNextField = false;
+   prev = pos;
+   raw_tag_t tag = loadRawTag( fix+pos, pos );
+   switch( tag ){
+
+   case FieldOrderID::RAW_TAG:
+     if constexpr ( wanted<FieldOrderID,FIELDS...>() ) { fieldOrderID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldClOrdID::RAW_TAG:
+     if constexpr ( wanted<FieldClOrdID,FIELDS...>() ) { fieldClOrdID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrigClOrdID::RAW_TAG:
+     if constexpr ( wanted<FieldOrigClOrdID,FIELDS...>() ) { fieldOrigClOrdID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldExecID::RAW_TAG:
+     if constexpr ( wanted<FieldExecID,FIELDS...>() ) { fieldExecID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldExecType::RAW_TAG:
+     if constexpr ( wanted<FieldExecType,FIELDS...>() ) { fieldExecType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrdStatus::RAW_TAG:
+     if constexpr ( wanted<FieldOrdStatus,FIELDS...>() ) { fieldOrdStatus.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrdRejReason::RAW_TAG:
+     if constexpr ( wanted<FieldOrdRejReason,FIELDS...>() ) { fieldOrdRejReason.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldAccount::RAW_TAG:
+     if constexpr ( wanted<FieldAccount,FIELDS...>() ) { fieldAccount.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSymbol::RAW_TAG:
+     if constexpr ( wanted<FieldSymbol,FIELDS...>() ) { fieldSymbol.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSecurityID::RAW_TAG:
+     if constexpr ( wanted<FieldSecurityID,FIELDS...>() ) { fieldSecurityID.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSecurityType::RAW_TAG:
+     if constexpr ( wanted<FieldSecurityType,FIELDS...>() ) { fieldSecurityType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldText::RAW_TAG:
+     if constexpr ( wanted<FieldText,FIELDS...>() ) { fieldText.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldProduct::RAW_TAG:
+     if constexpr ( wanted<FieldProduct,FIELDS...>() ) { fieldProduct.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldSide::RAW_TAG:
+     if constexpr ( wanted<FieldSide,FIELDS...>() ) { fieldSide.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldQtyType::RAW_TAG:
+     if constexpr ( wanted<FieldQtyType,FIELDS...>() ) { fieldQtyType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrderQty::RAW_TAG:
+     if constexpr ( wanted<FieldOrderQty,FIELDS...>() ) { fieldOrderQty.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldOrdType::RAW_TAG:
+     if constexpr ( wanted<FieldOrdType,FIELDS...>() ) { fieldOrdType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldPriceType::RAW_TAG:
+     if constexpr ( wanted<FieldPriceType,FIELDS...>() ) { fieldPriceType.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldPrice::RAW_TAG:
+     if constexpr ( wanted<FieldPrice,FIELDS...>() ) { fieldPrice.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldStopPx::RAW_TAG:
+     if constexpr ( wanted<FieldStopPx,FIELDS...>() ) { fieldStopPx.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldCurrency::RAW_TAG:
+     if constexpr ( wanted<FieldCurrency,FIELDS...>() ) { fieldCurrency.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldTimeInForce::RAW_TAG:
+     if constexpr ( wanted<FieldTimeInForce,FIELDS...>() ) { fieldTimeInForce.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldExecInst::RAW_TAG:
+     if constexpr ( wanted<FieldExecInst,FIELDS...>() ) { fieldExecInst.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldLastQty::RAW_TAG:
+     if constexpr ( wanted<FieldLastQty,FIELDS...>() ) { fieldLastQty.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldLastPx::RAW_TAG:
+     if constexpr ( wanted<FieldLastPx,FIELDS...>() ) { fieldLastPx.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldLeavesQty::RAW_TAG:
+     if constexpr ( wanted<FieldLeavesQty,FIELDS...>() ) { fieldLeavesQty.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldAvgPx::RAW_TAG:
+     if constexpr ( wanted<FieldAvgPx,FIELDS...>() ) { fieldAvgPx.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldCumQty::RAW_TAG:
+     if constexpr ( wanted<FieldCumQty,FIELDS...>() ) { fieldCumQty.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     break;
+
+   case FieldNoLegs::RAW_TAG:
+     if constexpr ( wanted<FieldNoLegs,FIELDS...>() ) { fieldNoLegs.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
+     posIsOnNextField = true;
+     gotoNextField( fix, pos );
+     pos += GroupLegs::skip( fix+pos, len - pos );
+     break;
+
+   case FieldCheckSum::RAW_TAG:
+     if constexpr ( wanted<FieldCheckSum,FIELDS...>() ) { fieldCheckSum.offset = pos; if( ++foundCount == sizeof...(FIELDS) ) return _fixLength = pos; }
      gotoNextField( fix, pos );
      _fixLength = pos;
      return pos;

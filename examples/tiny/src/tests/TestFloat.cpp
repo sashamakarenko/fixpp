@@ -285,7 +285,7 @@ int main( int args, const char ** argv )
                     CHECK( fa, fa.toString(), != "" )
                     CHECK( fb, fb.toString(), != "" )
                     CHECK( fa op fb, fab.toString(), != "" )
-                    CHECK_EQ( diff, fab.asDouble() - ab, 0 )
+                    CHECK_EQ( diff, fab.asDouble() - ab, 0 ) // TODO: fix failure on ARM
                 }
                 ++successes;
             }

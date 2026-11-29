@@ -21,6 +21,7 @@ int main( int args, const char ** argv )
     header.reset();
     pos = header.select<SenderCompID>( fix, msglen );
     CHECK_EQ( sender comp id, header.getSenderCompIDView(), "foo" );
+    CHECK_EQ( exec report has LegSymbol, ExecutionReport::hasField<LegSymbol>(), true );
     pos += er.select<Price,OrderQty,NoLegs,LegSymbol,NoNestedPartyIDs,NestedPartyID>( fix + pos, msglen - pos );
     CHECK_EQ( exec report price, er.getPrice(), 15.001 );
     CHECK_EQ( exec report no legs, er.getNoLegs(), 2 );
@@ -47,6 +48,31 @@ int main( int args, const char ** argv )
     CHECK_EQ( exec report price, price, 15.001 );
     CHECK_EQ( exec report symbol, symbol, "XYZ" );
     CHECK_EQ( exec report leaves qty, leavesQty, 15 );
+
+    HIGHLIGHT( ExecutionReport search );
+    header.reset();
+    er.reset();
+    pos = header.skip( fix, msglen );
+    pos += er.search<Price,OrderQty,Symbol>( fix + pos, msglen - pos );
+    CHECK_EQ( exec report price, er.getPrice(), 15.001 );
+    CHECK_EQ( exec report order qty, er.getOrderQty(), 15 );
+    CHECK_EQ( exec report symbol, symbol, "XYZ" );
+
+    HIGHLIGHT( ExecutionReport fastest detect and search );
+    header.reset();
+    er.reset();
+
+    // after reading from socket first MinHeaderSize bytes
+    pos = header.search<MsgType,BodyLength>( fix, MinHeaderSize );
+    CHECK_EQ( msg type, header.getMsgType(), ExecutionReport::getMessageType() );
+    CHECK_EQ( msg body length,  header.getBodyLength(), 332 );
+    
+    msglen = header.getBodyLength();
+    // read the remaining bytes, then
+    pos += searchInBody<ExecutionReport,Price,OrderQty,Symbol>( er, fix, msglen, 6 ); // 6 = compIDs length
+    CHECK_EQ( exec report price, er.getPrice(), 15.001 );
+    CHECK_EQ( exec report order qty, er.getOrderQty(), 15 );
+    CHECK_EQ( exec report symbol, symbol, "XYZ" );
 
     return 0;
 }

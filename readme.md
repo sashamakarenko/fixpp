@@ -265,7 +265,7 @@ In most cases a latency sensitive implementation will tend to reuse objects and 
 ### Selective scan
 
 One can choose to scan a limited set of fields with `Message::select<FIELDS>()`. Where `<FIELDS>` is the list of filed types to retain after scan.
-There is no order in `<FIELDS>`, neither type checking (types unknown to the message will be ignored). If repeating group fields are of interest, they must appear in `<FIELDS>` as well.
+There is no order in `<FIELDS>`. If repeating group fields are of interest, they must appear in `<FIELDS>` as well.
 
 ```c++
 #include "MessageSelect.h"
@@ -274,7 +274,7 @@ There is no order in `<FIELDS>`, neither type checking (types unknown to the mes
     pos += execReport.select<Price,OrderQty,NoLegs,LegSymbol,NoNestedPartyIDs,NestedPartyID>( fix + pos, msglen - pos );
 ```
 
-### Breaking scan
+### Breaking scans
 
 By the FIX protocol design, in the example above the `select` method will have go through all fields but keep track only of wanted fields location.
 One can shorten the scan process with a special type `StopOn<FIELD>`. Several `StopOn`s are acceptable in `<FIELDS>`.
@@ -293,9 +293,19 @@ To select all fields preceding `LeavesQty`, for instance, it is easier to select
 ```
 Naturally, `AllFields` and `StopOn` are excluded from repeating groups scanning.
 
+To search a precise set of fields (excluding repeating groups):
+
+```c++
+    offset_t pos = header.skip( fix, msglen );
+    pos += execReport.search<Price,Symbol,LeavesQty>( fix + pos, msglen - pos );
+    auto [ price, symbol, leavesQty ] = execReport.getFields<Price,Symbol,LeavesQty>();
+```
+
+After a breaking scan(`select` or `search`), the method `Message::getMessageLength()` will return the position where the algorithm stopped and not the end of message.
+
 ### Skipping message header
 
-Once you know your session's SenderCompID and TargetCompIDs, and you trust the venue, you can skip the header and scan the message body:
+Once you know your session's SenderCompID and TargetCompID, and you trust the venue, you can skip the header and scan the message body only:
 
 ```c++
     // my class attribute:
@@ -303,8 +313,15 @@ Once you know your session's SenderCompID and TargetCompIDs, and you trust the v
     offset_t                    _compIDsSize; // computed once
     ...
     // after reading the message into fixString
-    scanBody( _execReport, fixString.data(), fixString.size(), compIDsSize );
+    scanBody( _execReport, fixString.data(), fixString.size(), _compIDsSize );
 
+```
+
+Or take a risk to pick up only the fields of interest:
+
+```c++
+    searchInBody<ExecutionReport,Symbol,Price,OrderQty>( _execReport, fixString.data(), fixString.size(), _compIDsSize );
+    auto [ price, symbol, orderQty ] = _execReport.getFields<Price,Symbol,OrderQty>();
 ```
 
 
@@ -344,7 +361,7 @@ int main( int args, const char ** argv )
     const char * cursor = buffer;
 
     MyProcessor mp;
-    while( cursor = mp.parseAndDipatch( cursor, len - ( cursor - buffer ) ) )
+    while( cursor = mp.parseAndDispatch( cursor, len - ( cursor - buffer ) ) )
     {
     }
 
@@ -368,7 +385,7 @@ int main( int args, const char ** argv )
         // read the remaining bytes
         if( source.read( & recvbuffer[begStrAndBodyLenBytes], len - begStrAndBodyLenBytes + msgTypeOffset ) )
         {
-            mp.parseAndDipatch( &recvbuffer[0], len + msgTypeOffset );
+            mp.parseAndDispatch( &recvbuffer[0], len + msgTypeOffset );
         }
         else
         {

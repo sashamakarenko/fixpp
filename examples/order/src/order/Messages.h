@@ -35,10 +35,12 @@ class MessageHeader: public MessageBase
    offset_t scan( const char * fix, unsigned len );
    offset_t scanSafely( const char * fix, unsigned len );
    template< typename... FIELDS > offset_t select( const char * fix, unsigned len );
+   template< typename... FIELDS > offset_t search( const char * fix, unsigned len );
    static offset_t skip( const char * fix, unsigned len );
    void reset();
    const char * getFieldValue( tag_t tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<MessageHeader,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<MessageHeader,0,FIELDS...>(*this,tpl); return tpl; }
@@ -146,10 +148,12 @@ class MessageNewOrderSingle: public MessageBase
    offset_t scan( const char * fix, unsigned len );
    offset_t scanSafely( const char * fix, unsigned len );
    template< typename... FIELDS > offset_t select( const char * fix, unsigned len );
+   template< typename... FIELDS > offset_t search( const char * fix, unsigned len );
    static offset_t skip( const char * fix, unsigned len );
    void reset();
    const char * getFieldValue( tag_t tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<MessageNewOrderSingle,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<MessageNewOrderSingle,0,FIELDS...>(*this,tpl); return tpl; }
@@ -296,10 +300,12 @@ class MessageExecutionReport: public MessageBase
    offset_t scan( const char * fix, unsigned len );
    offset_t scanSafely( const char * fix, unsigned len );
    template< typename... FIELDS > offset_t select( const char * fix, unsigned len );
+   template< typename... FIELDS > offset_t search( const char * fix, unsigned len );
    static offset_t skip( const char * fix, unsigned len );
    void reset();
    const char * getFieldValue( tag_t tag ) const;
    template< typename FIELD > static constexpr bool hasField();
+   template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }
    template< typename FIELD > typename FIELD::ValueType get() const;
    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<MessageExecutionReport,0,FIELDS...>(*this,tpl); return tpl; }
    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<MessageExecutionReport,0,FIELDS...>(*this,tpl); return tpl; }
@@ -620,77 +626,77 @@ class MessageExecutionReport: public MessageBase
    private: FieldCheckSum fieldCheckSum;
 };
 
-// ---------------------------------- default hasField<field> ---------------------------------
-
-#define FIXPP_MSG_CLASS MessageHeader 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false; } 
-#undef FIXPP_MSG_CLASS
-
-#define FIXPP_MSG_CLASS MessageNewOrderSingle 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false; } 
-#undef FIXPP_MSG_CLASS
-
-#define FIXPP_MSG_CLASS MessageExecutionReport 
-template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false
-or GroupLegs::hasField<FIELD>(); } 
-#undef FIXPP_MSG_CLASS
-
-// ---------------------------------- hasField<field> ---------------------------------
+// ---------------------------------- isDirectParentOf<field> ---------------------------------
 
 #define FIXPP_MSG_CLASS MessageHeader
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldBeginString>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldBodyLength>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldMsgType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSenderCompID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldTargetCompID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldMsgSeqNum>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSendingTime>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldBeginString>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldBodyLength>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldMsgType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSenderCompID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldTargetCompID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldMsgSeqNum>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSendingTime>() { return true; }
 #undef FIXPP_MSG_CLASS
 
 #define FIXPP_MSG_CLASS MessageNewOrderSingle
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldClOrdID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldAccount>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSymbol>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSecurityID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSide>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldQtyType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrderQty>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrdType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldPrice>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldStopPx>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldTransactTime>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldClOrdID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldAccount>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSymbol>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSecurityID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSide>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldQtyType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrderQty>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrdType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldPrice>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldStopPx>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldTransactTime>() { return true; }
 #undef FIXPP_MSG_CLASS
 
 #define FIXPP_MSG_CLASS MessageExecutionReport
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrderID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldClOrdID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrigClOrdID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldExecID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldExecType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrdStatus>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrdRejReason>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldAccount>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSymbol>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSecurityID>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSecurityType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldText>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldProduct>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldSide>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldQtyType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrderQty>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldOrdType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldPriceType>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldPrice>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldStopPx>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldCurrency>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldTimeInForce>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldExecInst>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLastQty>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLastPx>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldLeavesQty>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldAvgPx>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldCumQty>() { return true; }
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNoLegs>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrderID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldClOrdID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrigClOrdID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldExecID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldExecType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrdStatus>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrdRejReason>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldAccount>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSymbol>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSecurityID>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSecurityType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldText>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldProduct>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldSide>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldQtyType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrderQty>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldOrdType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldPriceType>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldPrice>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldStopPx>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldCurrency>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldTimeInForce>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldExecInst>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLastQty>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLastPx>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldLeavesQty>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldAvgPx>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldCumQty>() { return true; }
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNoLegs>() { return true; }
+#undef FIXPP_MSG_CLASS
+
+// ---------------------------------- default hasField<field> ---------------------------------
+
+#define FIXPP_MSG_CLASS MessageHeader 
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>(); } 
+#undef FIXPP_MSG_CLASS
+
+#define FIXPP_MSG_CLASS MessageNewOrderSingle 
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>(); } 
+#undef FIXPP_MSG_CLASS
+
+#define FIXPP_MSG_CLASS MessageExecutionReport 
+template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>()
+or GroupLegs::hasField<FIELD>(); } 
 #undef FIXPP_MSG_CLASS
 
 // ---------------------------------- ParserDispatcher ---------------------------------
@@ -761,6 +767,16 @@ offset_t scanBody( MSG & msg, const char * buffer, unsigned len, offset_t compID
     gotoNextField( buffer, pos );
     pos += MessageHeader::skip( buffer + pos, len - pos );
     pos = safely ? msg.scanSafely( buffer + pos, len - pos ) : msg.scan( buffer + pos, len - pos );
+    return pos;
+}
+
+template< typename MSG, typename... FIELDS >
+offset_t searchInBody( MSG & msg, const char * buffer, unsigned len, offset_t compIDsSize )
+{
+    offset_t pos = MinHeaderSize + compIDsSize;
+    gotoNextField( buffer, pos );
+    pos += MessageHeader::skip( buffer + pos, len - pos );
+    pos = msg.template search<FIELDS...>( buffer + pos, len - pos );
     return pos;
 }
 

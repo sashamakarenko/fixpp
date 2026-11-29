@@ -15,6 +15,7 @@ class Group##NAME : public MessageBase\
 <n1>    static offset_t skip( const char * fix, unsigned len );\
 <n1>    const char * getFieldValue( unsigned tag ) const;\
 <n1>    template< typename FIELD > static constexpr bool hasField();\
+<n1>    template< typename FIELD > static constexpr bool isDirectParentOf(){ return false; }\
 <n1>    template< typename FIELD > typename FIELD::ValueType get() const;\
 <n1>    template< typename... FIELDS > std::tuple<typename FIELDS::ValueType...> getFields() const { std::tuple<typename FIELDS::ValueType...> tpl{}; buildTuple<Group##NAME,0,FIELDS...>(*this,tpl); return tpl; }\
 <n1>    template< typename... FIELDS > std::tuple<anyToBool<FIELDS>...> getPresenceOf() const { std::tuple<anyToBool<FIELDS>...> tpl{}; buildPresenceTuple<Group##NAME,0,FIELDS...>(*this,tpl); return tpl; }\
@@ -39,18 +40,19 @@ class Group##NAME : public MessageBase\
 #undef FIX_MSG_GROUP_END
 #undef FIX_MSG_GROUP
 
-<com> ---------------------------------- default hasField<field> ---------------------------------
+<com> ---------------------------------- isDirectParentOf<field> ---------------------------------
 
 #define FIX_MSG_GROUP_BEGIN(NAME,FIRST_FIELD) \
-<def> FIXPP_MSG_CLASS Group##NAME \
-<nl>template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return false
+<def> FIXPP_MSG_CLASS Group##NAME
 
-#define FIX_MSG_FIELD(NAME) <remove-me>
+#define FIX_MSG_FIELD(NAME) \
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<Field##NAME>() { return true; }
 
-#define FIX_MSG_GROUP(NAME) or Group##NAME::hasField<FIELD>()
+#define FIX_MSG_GROUP(NAME) \
+template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<FieldNo##NAME>() { return true; }
 
-#define FIX_MSG_GROUP_END ; } \
-<nl><undef> FIXPP_MSG_CLASS
+#define FIX_MSG_GROUP_END \
+<undef> FIXPP_MSG_CLASS
 
 #include <Groups.def>
 
@@ -59,19 +61,19 @@ class Group##NAME : public MessageBase\
 #undef FIX_MSG_GROUP_END
 #undef FIX_MSG_GROUP
 
-<com> ---------------------------------- hasField<field> ---------------------------------
+<com> ---------------------------------- default hasField<field> ---------------------------------
 
 #define FIX_MSG_GROUP_BEGIN(NAME,FIRST_FIELD) \
-<def> FIXPP_MSG_CLASS Group##NAME
+<def> FIXPP_MSG_CLASS Group##NAME \
+<nl>template<> inline constexpr bool FIXPP_MSG_CLASS::isDirectParentOf<Field##FIRST_FIELD>() { return true; }\
+<nl>template< typename FIELD > inline constexpr bool FIXPP_MSG_CLASS::hasField() { return isDirectParentOf<FIELD>()
 
-#define FIX_MSG_FIELD(NAME) \
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<Field##NAME>() { return true; }
+#define FIX_MSG_FIELD(NAME) <remove-me>
 
-#define FIX_MSG_GROUP(NAME) \
-template<> inline constexpr bool FIXPP_MSG_CLASS::hasField<FieldNo##NAME>() { return true; }
+#define FIX_MSG_GROUP(NAME) or Group##NAME::hasField<FIELD>()
 
-#define FIX_MSG_GROUP_END \
-<undef> FIXPP_MSG_CLASS
+#define FIX_MSG_GROUP_END ; } \
+<nl><undef> FIXPP_MSG_CLASS
 
 #include <Groups.def>
 

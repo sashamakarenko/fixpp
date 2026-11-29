@@ -32,6 +32,16 @@ offset_t scanBody( MSG & msg, const char * buffer, unsigned len, offset_t compID
     return pos;
 }
 
+template< typename MSG, typename... FIELDS >
+offset_t searchInBody( MSG & msg, const char * buffer, unsigned len, offset_t compIDsSize )
+{
+    offset_t pos = MinHeaderSize + compIDsSize;
+    gotoNextField( buffer, pos );
+    pos += MessageHeader::skip( buffer + pos, len - pos );
+    pos = msg.template search<FIELDS...>( buffer + pos, len - pos );
+    return pos;
+}
+
 struct FixFormatStyle
 {
     const char * messageBegin      ;
