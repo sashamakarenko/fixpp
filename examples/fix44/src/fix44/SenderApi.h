@@ -56,8 +56,10 @@ inline char * insert<FieldBeginString>( char * p )
     return p + FixBeginStringInsertableTagLength;
 }
 
-inline int uintWidth( unsigned value )
+template< typename T >
+inline unsigned uintWidth( T value )
 {
+    static_assert( std::is_same_v<T,unsigned>, "not an unsigned" );
     if( value < 1000U )
     {
         if( value < 100U )
@@ -85,10 +87,43 @@ inline int uintWidth( unsigned value )
     return 10;
 }
 
+template< typename T >
+inline unsigned ulongWidth( T value )
+{
+    static_assert( std::is_same_v<T,long unsigned>, "not a long unsigned" );
+    if( value < 1'0000000000UL )
+    {
+        return uintWidth( (unsigned)value );
+    }
+    if( value < 1000'0000000000UL )
+    {
+        if( value < 100'0000000000UL )
+        {
+            return value < 10'0000000000UL ? 11 : 12;
+        }
+        return 13;
+    }
+    else if( value < 1000'000'0000000000UL )
+    {
+        if( value < 10'000'0000000000UL )
+        {
+            return 14;
+        }
+        return value < 100'000'0000000000UL ? 15 : 16;
+    }
+    else if( value < 100'000'000'0000000000UL )
+    {
+        return value < 10'000'000'0000000000UL ? 17 : 18;
+    }
+    return 19;
+}
+
 // Suitable for seqnums and message length.
 // value < 1000000
-inline int smallUintWidth( unsigned value )
+template< typename T >
+inline unsigned smallUintWidth( T value )
 {
+    static_assert( std::is_same_v<T,unsigned>, "not an unsigned" );
     if( value < 1000U )
     {
         if( value >= 100U )
@@ -110,12 +145,13 @@ inline int smallUintWidth( unsigned value )
 
 // Formats value from right to left.
 // @return next left most position.
-inline char * reverseUIntToString( char * ptr, unsigned value )
+template< typename T >
+inline char * reverseUIntToString( char * ptr, T value )
 {
     do
     {
-        *(--ptr) = '0' + ( value % 10 );
-        value /= 10;
+        *(--ptr) = '0' + ( value % T(10) );
+        value /= T(10);
     } while ( value > 0 );
     return ptr;
 }
@@ -242,7 +278,7 @@ class FixBufferStream
 
         FixBufferStream & pushValue( long unsigned v )
         {
-            _end += uintWidth( v );
+            _end += ulongWidth( v );
             reverseUIntToString( _end, v );
             return *this;
         }
@@ -260,6 +296,7 @@ class FixBufferStream
             return *this;
         }
 
+        // TODO: use long for conversion
         FixBufferStream & pushValue( double v, unsigned precision )
         {
             if( v < 0 )
