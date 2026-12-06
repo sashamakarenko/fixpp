@@ -655,7 +655,7 @@ inline int parseGroupNoValue( const char * ptr )
         ret = ret * 10 + int(*ptr-'0');
         ++ptr;
     }
-    if( *ptr != 1 )
+    if( *ptr != FIXPP_SOH )
     {
         return -2;
     }

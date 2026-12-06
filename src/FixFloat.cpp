@@ -42,38 +42,47 @@ void Float::parse( const char * ptr )
     }
 }
 
+void Float::appendFlags( std::string & out ) const
+{
+    if( isFlagSet<Flag::OVERFLOW>() )
+    {
+        out.append( "Ovf" );
+    }
+    if( isFlagSet<Flag::DIVBYZERO>() )
+    {
+        out.append( "Div0" );
+    }
+    if( isFlagSet<Flag::INFINITE>() )
+    {
+        out.append( "Inf" );
+    }
+    if( isFlagSet<Flag::NOTANUMBER>() )
+    {
+        out.append( "NaN" );
+    }
+    if( isFlagSet<Flag::NOTSUPPORTED>() )
+    {
+        out.append( "Nsup" );
+    }
+}
+
 std::string Float::toString( bool withDetails ) const
+{
+    return toStringImpl( withDetails );
+}
+
+std::string Float::toStringImpl( bool withDetails ) const
 {
     std::string result;
     if( _flags != Flag::CLEAR )
     {
-        if( isFlagSet<Flag::OVERFLOW>() )
-        {
-            result.append( "Ovf" );
-        }
-        if( isFlagSet<Flag::DIVBYZERO>() )
-        {
-            result.append( "Div0" );
-        }
-        if( isFlagSet<Flag::INFINITE>() )
-        {
-            result.append( "Inf" );
-        }
-        if( isFlagSet<Flag::NOTANUMBER>() )
-        {
-            result.append( "NaN" );
-        }
-        if( isFlagSet<Flag::NOTSUPPORTED>() )
-        {
-            result.append( "Nsup" );
-        }
+        appendFlags( result );
     }
     else
     {
-        if( _dot > MAX_DIGITS )
+        if( _dot > MAX_NUMBER_PRECISION )
         {
             withDetails = true;
-            result = std::to_string( _int );
         }
         else
         {
@@ -83,24 +92,35 @@ std::string Float::toString( bool withDetails ) const
                 result.append( 1, '-' );
             }
             result.append( std::to_string( integer ) );
-        }
-        if( _dot > 0 )
-        {
-            result.append( 1, '.' );
-            result.append( (size_t)_dot, '0' );
-            Int mantissa = std::abs( _int % (Int)uintPow10[_dot] );
-            char * ptr = &result[0] + result.size();
-            do
+            if( _dot > 0 )
             {
-                *(--ptr) = '0' + (mantissa % 10);
-                mantissa /= 10;
-            } while ( mantissa > 0 );
+                result.append( 1, '.' );
+                result.append( (size_t)_dot, '0' );
+                Int mantissa = std::abs( _int % (Int)uintPow10[_dot] );
+                char * ptr = &result[0] + result.size();
+                do
+                {
+                    *(--ptr) = '0' + (mantissa % 10);
+                    mantissa /= 10;
+                } while ( mantissa > 0 );
+            }
         }
     }
     if( withDetails )
     {
-        result.append( "=[" ).append( std::to_string(_int) ).append( ":" ).append( std::to_string((unsigned)_dot) ).append( "]" );
+        result.append( "[" ).append( std::to_string(_int) ).append( ":" ).append( std::to_string((unsigned)_dot) ).append( "]" );
     }
+    return result;
+}
+
+std::string Float::toGdbString() const
+{
+    std::string result;
+    if( _flags != Flag::CLEAR )
+    {
+        appendFlags( result );
+    }
+    result.append( "[" ).append( std::to_string(_int) ).append( ":" ).append( std::to_string((unsigned)_dot) ).append( "]" );
     return result;
 }
 
@@ -188,6 +208,10 @@ Float Float::plus( const Float & other ) const
             res._int = sum;
             res._dot = newDot;
         }
+    }
+    else
+    {
+        res.squeeze();
     }
     return res;
 }

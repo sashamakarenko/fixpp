@@ -98,8 +98,10 @@ class FloatPrinter:
         self.val = val
 
     def to_string(self):
-        expr = f"(({self.val.type.name}*){self.val.address})->toString(true).c_str()"
+        if int(self.val.address) == 0:
+            return 'null'
         try:
+            expr = f"(({self.val.type.name}*){self.val.address})->toGdbString().c_str()"
             return gdb.parse_and_eval(expr).string()
         except:
             return ''

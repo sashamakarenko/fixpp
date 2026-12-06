@@ -88,9 +88,9 @@ int main( int args, const char ** argv )
     CHECK_EQ( 10002:4 + -10003:4, Float(10002,4) + Float(-10003,4), "-0.0001"_ff )
     overflow = Float(9'000'000'000'000'000'000) + Float(9'000'000'000'000'000'000);
     CHECK_EQ( sum overflow, overflow.isOverflow(), true )
-    CHECK_EQ( sum 99, Float(9'000'000'000'000'000'000, 18 ) + Float(9'000'000'000'000'000'000, 17), Float(99) );
-    CHECK_EQ( sum -99, Float(-9'000'000'000'000'000'000, 18 ) + Float(-9'000'000'000'000'000'000, 17), Float(-99) );
-    CHECK_EQ( sum 81, Float(-9'000'000'000'000'000'000, 18 ) + Float(9'000'000'000'000'000'000, 17), Float(81) );
+    CHECK_EQ( sum 99 , Float( 9'00'000'000'000'000'000L, 17 ) + Float( 9'00'000'000'000'000'000L, 16), Float(99) );
+    CHECK_EQ( sum -99, Float(-9'00'000'000'000'000'000L, 17 ) + Float(-9'00'000'000'000'000'000L, 16), Float(-99) );
+    CHECK_EQ( sum 81 , Float(-9'00'000'000'000'000'000L, 17 ) + Float( 9'00'000'000'000'000'000L, 16), Float(81) );
 
     CHECK_EQ( 0:0 - 0:0, Float(0,0) - Float(0,0), FLOAT_0 )
     CHECK_EQ( 0:5 - 0:8, Float(0,5) - Float(0,8), FLOAT_0 )
@@ -285,7 +285,7 @@ int main( int args, const char ** argv )
                     CHECK( fa, fa.toString(), != "" )
                     CHECK( fb, fb.toString(), != "" )
                     CHECK( fa op fb, fab.toString(), != "" )
-                    CHECK_EQ( diff, fab.asDouble() - ab, 0 ) // TODO: fix failure on ARM
+                    CHECK_EQ( diff, fab.asDouble() - ab, 0 )
                 }
                 ++successes;
             }

@@ -64,14 +64,14 @@ int main( int args, const char ** argv )
 
     char buf[1024];
     buf[10] = 0;
-    CHECK_EQ( reverse uint2str 0,      std::string_view( reverseUIntToString( buf + 10, 0 ) ), "0" );
-    CHECK_EQ( reverse uint2str 1,      std::string_view( reverseUIntToString( buf + 10, 1 ) ), "1" );
-    CHECK_EQ( reverse uint2str 12,     std::string_view( reverseUIntToString( buf + 10, 12 ) ), "12" );
-    CHECK_EQ( reverse uint2str 120,    std::string_view( reverseUIntToString( buf + 10, 120 ) ), "120" );
-    CHECK_EQ( reverse uint2str 123456, std::string_view( reverseUIntToString( buf + 10, 123456 ) ), "123456" );
+    CHECK_EQ( reverse uint2str 0,      std::string_view( reverseUIntToString( buf + 10, 0U ) ), "0" );
+    CHECK_EQ( reverse uint2str 1,      std::string_view( reverseUIntToString( buf + 10, 1U ) ), "1" );
+    CHECK_EQ( reverse uint2str 12,     std::string_view( reverseUIntToString( buf + 10, 12U ) ), "12" );
+    CHECK_EQ( reverse uint2str 120,    std::string_view( reverseUIntToString( buf + 10, 120U ) ), "120" );
+    CHECK_EQ( reverse uint2str 123456, std::string_view( reverseUIntToString( buf + 10, 123456U ) ), "123456" );
 
     buf[20] = 0;
-    char * p = reverseUIntToString( buf + 20, 120 ) - FieldMsgSeqNum::INSERTABLE_TAG_WIDTH;
+    char * p = reverseUIntToString( buf + 20, 120U ) - FieldMsgSeqNum::INSERTABLE_TAG_WIDTH;
     insert<FieldMsgSeqNum>(p);
     std::cout << p << "\n";
 

@@ -148,6 +148,7 @@ inline unsigned smallUintWidth( T value )
 template< typename T >
 inline char * reverseUIntToString( char * ptr, T value )
 {
+    static_assert( std::is_unsigned_v<T>, "not an unsigned" );
     do
     {
         *(--ptr) = '0' + ( value % T(10) );
@@ -158,22 +159,26 @@ inline char * reverseUIntToString( char * ptr, T value )
 
 // Formats value from right to left and computes check sum of the inserted string.
 // @return next left most position.
-inline char * reverseUIntToString( char * ptr, unsigned value, unsigned & chksum )
+template< typename T >
+inline char * reverseUIntToString( char * ptr, T value, T & chksum )
 {
+    static_assert( std::is_unsigned_v<T>, "not an unsigned" );
     do
     {
-        char c = '0' + ( value % 10 );
+        char c = '0' + ( value % T(10) );
         *(--ptr) = c;
-        chksum += (unsigned)c;
-        value /= 10;
+        chksum += c;
+        value /= T(10);
     } while ( value > 0 );
     return ptr;
 }
 
 // Formats value from right to left, zero pads it if necessary, and computes check sum of the inserted string.
 // @return next left most position.
-inline char * reversePaddedUIntToString( char * ptr, unsigned value, unsigned width, unsigned & chksum )
+template< typename T >
+inline char * reversePaddedUIntToString( char * ptr, T value, unsigned width, unsigned & chksum )
 {
+    static_assert( std::is_unsigned_v<T>, "not an unsigned" );
     char * oldptr = ptr;
     ptr = reverseUIntToString( ptr, value, chksum );
     for( unsigned insertedWidth = (unsigned)( oldptr - ptr ); insertedWidth < width; ++insertedWidth )
@@ -296,7 +301,6 @@ class FixBufferStream
             return *this;
         }
 
-        // TODO: use long for conversion
         FixBufferStream & pushValue( double v, unsigned precision )
         {
             if( v < 0 )
@@ -304,8 +308,8 @@ class FixBufferStream
                 *_end++ = '-';
                 v = -v;
             }
-            unsigned i = (unsigned)v;
-            _end += uintWidth( i );
+            long unsigned i = (long unsigned)v;
+            _end += ulongWidth( i );
             reverseUIntToString( _end, i );
             *_end++ = '.';
             char * first = _end;

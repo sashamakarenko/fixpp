@@ -56,10 +56,17 @@ class Float
         // minimal checks for performance reasons
         template< typename V, std::enable_if_t< std::is_floating_point<V>::value, int > = 0 >
         constexpr Float( V real, Dot dotPos = DEFAULT_PRECISION )
-        : _int{ dotPos <= MAX_DIGITS ? Int( ( real + div10Pow[dotPos+1] * ( real >= 0 ? 5 : -5 ) ) * uintPow10[dotPos] ) : MAX_VALUE }
-        , _dot{ dotPos }
-        , _flags{ dotPos > MAX_DIGITS or std::abs( _int ) > MAX_VALUE ? Flag::OVERFLOW : Flag::CLEAR }
+        : _dot{ dotPos }
+        , _flags{ Flag::CLEAR }
         {
+            if( dotPos <= MAX_DIGITS and std::abs( real ) < uintPow10[MAX_NUMBER_PRECISION-dotPos] )
+            {
+                _int = Int( ( real + div10Pow[dotPos+1] * ( real >= 0 ? 5 : -5 ) ) * uintPow10[dotPos] );
+            }
+            else
+            {
+                _flags = Flag::OVERFLOW;
+            }
         }
 
         // not safe for performance reasons
@@ -352,6 +359,12 @@ class Float
         Float plus( const Float & other ) const;
         Float mul( const Float & other ) const;
         Float div( const Float & other ) const;
+
+        void appendFlags( std::string & out ) const;
+
+        std::string toStringImpl( bool withDetails ) const;
+
+        std::string toGdbString() const;
 
     private:
 
